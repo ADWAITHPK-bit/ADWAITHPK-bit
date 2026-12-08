@@ -18,20 +18,25 @@ const browser = spawn(chrome, [
   "--disable-background-networking", "--remote-debugging-port=0", "--user-data-dir=" + profile, page,
 ], { windowsHide: true });
 
-function browserEndpoint() {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("Chrome did not start in time.")), 20_000);
-    const settle = (callback, value) => {
-      clearTimeout(timer);
-      callback(value);
-    };
-    browser.on("error", error => settle(reject, error));
-    browser.on("exit", code => settle(reject, new Error("Chrome exited " + code)));
-    browser.stderr.on("data", chunk => {
-      const match = chunk.toString().match(/DevTools listening on ws:\/\/([^/]+)/);
-      if (match) settle(resolve, "http://" + match[1]);
-    });
-  });
+async function browserEndpoint() {
+  const portFile = join(profile, "DevToolsActivePort");
+  let failure;
+  let stderr = "";
+  browser.once("error", error => { failure = error.message; });
+  browser.once("exit", code => { failure = "Chrome exited " + code; });
+  browser.stderr.on("data", chunk => { stderr = (stderr + chunk).slice(-1800); });
+
+  for (let attempt = 0; attempt < 300; attempt++) {
+    if (failure) throw new Error(failure + "\n" + stderr.trim());
+    try {
+      const port = readFileSync(portFile, "utf8").split(/\r?\n/, 1)[0];
+      if (/^\d+$/.test(port)) return "http://127.0.0.1:" + port;
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+    await new Promise(resolve => setTimeout(resolve, 200));
+  }
+  throw new Error("Chrome did not start within 60 seconds.\n" + stderr.trim());
 }
 
 async function connect() {

@@ -50,12 +50,7 @@ jobs:
         run: node scripts/render.mjs
       - name: Commit the new banner
         if: steps.source.outputs.changed == 'true'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/avatar.gif assets/avatar.sha256
-          git commit -m "Refresh animated profile photo"
-          git push
+        run: bash scripts/publish-avatar.sh
       - name: Keep scheduled refresh active during long gaps
         if: steps.source.outputs.changed != 'true' && github.event_name == 'schedule'
         run: |
