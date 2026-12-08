@@ -5,7 +5,7 @@ async function prepareFrames(dataURL) {
   const surface = document.createElement("canvas");
   const renderer = createRenderer(surface);
   const map = createFlowMap(source, false);
-  const painted = await neuralPaint(source);
+  const painted = paintImage(source, map);
   renderer.setImage(source, map, painted);
 
   const ratio = 540 / Math.max(source.width, source.height);
