@@ -19,7 +19,7 @@ def rgb_frame(path):
 sheet = Image.new("RGB", (width * 4, height * 4))
 for index, path in enumerate(paths[::5]):
     sheet.paste(rgb_frame(path), (index % 4 * width, index // 4 * height))
-palette = sheet.quantize(colors=128, method=Image.Quantize.MEDIANCUT)
+palette = sheet.quantize(colors=192, method=Image.Quantize.MEDIANCUT)
 frames = [rgb_frame(path).quantize(palette=palette, dither=Image.Dither.NONE) for path in paths]
 
 output = Path("assets/avatar.gif")
