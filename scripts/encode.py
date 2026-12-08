@@ -8,7 +8,7 @@ if len(inputs) != 96:
 frame_count = 72
 paths = [inputs[index * len(inputs) // frame_count] for index in range(frame_count)]
 with Image.open(paths[0]) as first:
-    ratio = min(1, 420 / max(first.size))
+    ratio = min(1, 640 / max(first.size))
     size = tuple(max(1, round(length * ratio)) for length in first.size)
 width, height = size
 
