@@ -15,7 +15,7 @@ async function prepareFrames(dataURL) {
   output.width = width;
   output.height = height;
   const context = output.getContext("2d");
-  const settings = { turbulence: 0.5, stylization: 1, brushwork: 0.45, protection: 0.85, scale: 0.56 };
+  const settings = { turbulence: 0.25, stylization: 1, brushwork: 0.45, protection: 0.85, scale: 0.56 };
 
   window.encodeFrame = async (phase) => {
     renderer.draw(width, height, { width: source.width, height: source.height, flowMap: map }, settings, phase);
